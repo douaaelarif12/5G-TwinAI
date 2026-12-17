@@ -55,10 +55,9 @@
 9. [Results](#results)
 10. [Tech stack](#tech-stack)
 11. [Project structure](#project-structure)
-12. [API reference](#api-reference)
-13. [Getting started](#getting-started)
-14. [Roadmap](#roadmap)
-15. [Credits and license](#credits-and-license)
+12. [Getting started](#getting-started)
+13. [Roadmap](#roadmap)
+14. [Credits and license](#credits-and-license)
 
 ---
 
@@ -335,45 +334,6 @@ The ensemble detected 155 of the 201 congested test cases and produced zero fals
 
 ---
 
-## API reference
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `WS` | `/ws/simulation` | Live tick stream (history on connect, then 1 tick/s) |
-| `GET` | `/health` · `/api/status` | Health and simulation status |
-| `POST` | `/api/simulation/start` · `/stop` | Control the simulation loop |
-| `GET` | `/api/history?limit=100` | Recent ticks |
-| `GET` | `/api/kpis/summary` · `/api/cells/{id}/metrics` | KPI aggregates and per-cell history |
-| `GET` | `/api/shap/explanation` | Feature contributions |
-| `GET` | `/api/anomaly/current` · `/history` | Anomaly scores |
-| `GET` | `/api/ab/history` · `/api/ab/summary` | A/B comparison |
-| `POST` | `/api/predict` | KPI snapshot → congestion probabilities (model as a service) |
-| `POST` | `/api/agent/action` | 9-dim state → PPO and rule-based actions |
-| `GET` | `/metrics` | Prometheus endpoint (11 gauges) |
-| `POST/GET` | `/api/replay/*` | Record, play (1×–8×), stop, status |
-
-<details>
-<summary><b>Example — <code>POST /api/predict</code></b></summary>
-
-```bash
-curl -X POST http://localhost:8000/api/predict -H "Content-Type: application/json" \
-  -d '{"cell0_load":0.85,"cell1_load":0.40,"cell2_load":0.30,
-       "cell0_throughput":200,"cell1_throughput":400,"cell2_throughput":300,
-       "cell0_ue_count":9,"cell1_ue_count":6,"cell2_ue_count":5}'
-```
-
-```json
-{
-  "system_congestion_probability": 0.3412,
-  "cell_congestion_probabilities": { "0": 0.5613, "1": 0.2641, "2": 0.1981 },
-  "prediction_horizon_ticks": 30,
-  "model": "lstm_xgboost_ensemble_0.6_0.4"
-}
-```
-</details>
-
----
-
 ## Getting started
 
 ### Run with Docker
@@ -384,7 +344,7 @@ cd 5G-TwinAI
 docker compose up --build
 ```
 
-Open the dashboard at <http://localhost> or the API documentation at <http://localhost:8000/docs>.
+Open the dashboard at <http://localhost>.
 
 ### Run locally
 
@@ -414,7 +374,7 @@ python scripts/train_rl_agent.py        # ~10 min on CPU
 **Run**
 
 ```bash
-# Terminal 1 — backend (http://localhost:8000, docs at /docs)
+# Terminal 1 — start the backend
 cd api && python run.py
 
 # Terminal 2 — dashboard (http://localhost:5173)
