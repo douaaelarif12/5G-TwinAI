@@ -197,6 +197,27 @@ A NOC-inspired interface where each view answers one operational question. Dark 
 </tr>
 </table>
 
+### Additional dashboard screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/dashboard-data-flow.png" alt="Dashboard data flow"/><br/><b>Dashboard data flow</b></td>
+<td width="50%"><img src="docs/screenshots/prediction-detail.jpg" alt="Prediction detail"/><br/><b>Prediction detail</b></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/alerts-menu.jpg" alt="Alerts menu"/><br/><b>Alerts menu</b></td>
+<td width="50%"><img src="docs/screenshots/empty-state.jpg" alt="Dashboard empty state"/><br/><b>Dashboard empty state</b></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/landing.jpg" alt="Landing page"/><br/><b>Landing page</b></td>
+<td width="50%"><img src="docs/screenshots/topology-inspector.jpg" alt="Topology inspector"/><br/><b>Topology inspector</b></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/light.jpg" alt="Light theme"/><br/><b>Light theme</b></td>
+<td width="50%"><img src="docs/screenshots/offline-live.jpg" alt="Live monitoring during a disconnection"/><br/><b>Live monitoring during a disconnection</b></td>
+</tr>
+</table>
+
 <sub>Screenshots captured with a test stream that reproduces the backend message format; values are illustrative.</sub>
 
 **Design principles**
