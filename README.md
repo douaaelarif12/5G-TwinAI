@@ -105,6 +105,6 @@ docker compose up --build
 
 Ouvre ensuite le [tableau de bord](http://localhost).
 
-## Origine et licence
+## Licence
 
-5G TwinAI s’appuie sur le projet open source [5G Digital Twin](https://github.com/poornachandran2006/5G_Digital_Twin). Le dépôt est distribué sous [licence MIT](LICENSE).
+Le dépôt est distribué sous [licence MIT](LICENSE).
