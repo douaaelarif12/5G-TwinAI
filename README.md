@@ -24,7 +24,7 @@
 
 **A software-only digital twin of an urban 5G network — from radio physics to AI decisions, streamed live to an operations-grade dashboard.**
 
-**Personal portfolio project by Douaa El Arif**
+**Academic project showcased by Douaa El Arif**
 
 <sub>Physics-based simulation → real-time KPIs → LSTM + XGBoost congestion forecasting → IsolationForest anomaly detection → SHAP explainability → PPO load balancing → Network Intelligence Platform</sub>
 
