@@ -76,7 +76,7 @@
 
 ## My contribution
 
-My main contribution focused on **5G simulation and synthetic data generation**. I worked on modelling the three-cell network and its mobile users, producing per-tick observations, and preparing labelled congestion scenarios for machine learning. A single CSV row captures the cell loads, throughput, radio quality and handovers at a given tick, alongside the congestion label.
+I carried out the **5G simulation and synthetic data generation** work presented here. I modelled the three-cell network and its mobile users, generated per-tick observations, and prepared labelled congestion scenarios for machine learning. A single CSV row captures the cell loads, throughput, radio quality and handovers at a given tick, alongside the congestion label.
 
 The dataset comes from the simulator. The reported model scores describe performance on a held-out period of simulated data.
 
@@ -436,6 +436,6 @@ cd dashboard && npm run dev
 
 ## Credits and license
 
-- **Original project** — [5G Digital Twin](https://github.com/poornachandran2006/5G_Digital_Twin) by **Poornachandran**: simulation engine, KPI pipeline, ML models, PPO agent and FastAPI backend.
+- **Original project** — [5G Digital Twin](https://github.com/poornachandran2006/5G_Digital_Twin): simulation engine, KPI pipeline, ML models, PPO agent and FastAPI backend.
 
 Released under the **MIT License**. Keep the original copyright notice in `LICENSE`.
