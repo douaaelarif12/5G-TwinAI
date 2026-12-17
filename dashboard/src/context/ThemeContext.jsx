@@ -1,31 +1,26 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { ThemeContext } from './theme-context';
+import { applyTheme } from '../theme/tokens';
 
-const ThemeContext = createContext(null);
+const STORAGE_KEY = '5g-theme'; // unchanged key: preserves the user's saved choice
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('5g-theme') || 'dark';
+    try { return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark'; }
+    catch { return 'dark'; }
   });
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'light') {
-      root.classList.add('light');
-    } else {
-      root.classList.remove('light');
-    }
-    localStorage.setItem('5g-theme', theme);
+  useLayoutEffect(() => {
+    applyTheme(theme);
+    document.documentElement.classList.toggle('light', theme === 'light');
+    try { localStorage.setItem(STORAGE_KEY, theme); } catch { /* storage unavailable */ }
   }, [theme]);
 
-  const toggle = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
+  const toggle = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   return (
     <ThemeContext.Provider value={{ theme, toggle }}>
       {children}
     </ThemeContext.Provider>
   );
-}
-
-export function useTheme() {
-  return useContext(ThemeContext);
 }

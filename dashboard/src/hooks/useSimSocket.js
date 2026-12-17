@@ -1,42 +1,48 @@
-import { useEffect, useRef } from 'react';
-import { useSim } from '../context/SimContext';
+import { useEffect } from 'react';
+import { useSim } from './useSim';
 
+const RECONNECT_MS = 3000; // unchanged from the original implementation
+
+// Same endpoint, same message types, same reconnect policy as before.
+// Refactored only to satisfy hook rules and to avoid reconnecting after unmount.
 export function useSimSocket() {
   const { dispatch } = useSim();
-  const wsRef = useRef(null);
-  const timerRef = useRef(null);
-
-  function connect() {
-    // Dynamically resolve WebSocket URL so it works locally AND on EC2
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = window.location.host;
-    const wsUrl = `${protocol}//${host}/ws/simulation`;
-
-    const ws = new WebSocket(wsUrl);
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      dispatch({ type: 'SET_CONNECTED', payload: true });
-      clearTimeout(timerRef.current);
-    };
-    ws.onmessage = (e) => {
-      const msg = JSON.parse(e.data);
-      if (msg.type === 'history') dispatch({ type: 'LOAD_HISTORY', payload: msg.payload.ticks });
-      else if (msg.type === 'tick_update') dispatch({ type: 'NEW_TICK', payload: msg.payload });
-      else if (msg.type === 'replay_end') dispatch({ type: 'REPLAY_END' });
-    };
-    ws.onclose = () => {
-      dispatch({ type: 'SET_RECONNECTING' });
-      timerRef.current = setTimeout(connect, 3000);
-    };
-    ws.onerror = () => ws.close();
-  }
 
   useEffect(() => {
+    let ws = null;
+    let timer = null;
+    let disposed = false;
+
+    const connect = () => {
+      if (disposed) return;
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}/ws/simulation`;
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        dispatch({ type: 'SET_CONNECTED', payload: true });
+        clearTimeout(timer);
+      };
+      ws.onmessage = (e) => {
+        let msg;
+        try { msg = JSON.parse(e.data); } catch { return; }
+        if (msg.type === 'history') dispatch({ type: 'LOAD_HISTORY', payload: msg.payload?.ticks });
+        else if (msg.type === 'tick_update') dispatch({ type: 'NEW_TICK', payload: msg.payload });
+        else if (msg.type === 'replay_end') dispatch({ type: 'REPLAY_END' });
+      };
+      ws.onclose = () => {
+        if (disposed) return;
+        dispatch({ type: 'SET_RECONNECTING' });
+        timer = setTimeout(connect, RECONNECT_MS);
+      };
+      ws.onerror = () => ws.close();
+    };
+
     connect();
     return () => {
-      wsRef.current?.close();
-      clearTimeout(timerRef.current);
+      disposed = true;
+      clearTimeout(timer);
+      ws?.close();
     };
-  }, []);
+  }, [dispatch]);
 }

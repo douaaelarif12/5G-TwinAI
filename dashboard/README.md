@@ -1,16 +1,52 @@
-# React + Vite
+# 5G Network Digital Twin — Network Intelligence Platform (dashboard)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite front-end for the 5G Network Digital Twin. It consumes the existing backend
+without any change to the API contract.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+cd dashboard
+npm install          # first time only (no new dependency was added)
+npm run dev          # http://localhost:5173 — backend expected on http://localhost:8000
+npm run build        # production build in dist/
+npm run lint
+```
 
-## React Compiler
+The Vite dev server proxies `/api` and `/ws` to `localhost:8000` (unchanged `vite.config.js`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Data sources (unchanged contract)
 
-## Expanding the ESLint configuration
+| Source | Used for |
+|---|---|
+| `WS /ws/simulation` — `history`, `tick_update`, `replay_end` | All live views (buffer of the last 300 ticks) |
+| `GET :8000/api/shap/explanation` (polled every 3 s) | Explainable AI |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Tick fields read: `tick`, `kpis.{total_throughput, mean_latency, handover_count, active_ues}`,
+`cells[i].{load_percent, throughput_mbps, latency_ms}`, `ues[].{ue_id, x, y, connected_cell, sinr_db,
+throughput_mbps, is_handover, traffic_profile, qos_class}`, `congestion_predictions`, `ppo_actions`,
+`anomaly`, `ab_comparison`, `replay`.
+
+Optional fields are detected automatically and only displayed when present:
+`kpis.packet_loss` (or `packet_loss_rate/_percent/_pct`), `lstm_predictions` / `xgb_predictions`,
+and any extra `ab_comparison.ppo_<metric>` / `rb_<metric>` pair.
+
+## Structure
+
+```
+src/
+  App.jsx                 shell, hash routing (#/overview …), lazy-loaded pages
+  theme/tokens.js         design tokens (dark + light) → CSS variables
+  constants.js            thresholds, PPO action space, cell ids
+  lib/                    metrics.js (derived KPIs, alerts), format.js
+  context/                SimContext (stream store), ThemeContext
+  hooks/                  useSimSocket, useShap, useSim, useTicks, useStreamStatus, useHashRoute, …
+  components/
+    layout/               AppSidebar, AppHeader, AlertsMenu, navigation
+    ui/                   MetricCard, ChartCard, StatusBadge, DataTable, Segmented, InfoTip, …
+    feedback/             ToastProvider, StreamNotifier, DataGate, StaleBanner
+    icons/Icon.jsx        inline SVG icon set
+    LandingPage.jsx
+  pages/                  Overview, Topology, LiveMonitoring, Analytics, Predictions,
+                          Anomaly, Explainability, RLAgent, ABTest
+```
