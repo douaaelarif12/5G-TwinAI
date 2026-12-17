@@ -24,7 +24,7 @@
 
 **A software-only digital twin of an urban 5G network — from radio physics to AI decisions, streamed live to an operations-grade dashboard.**
 
-**Academic project showcased by Douaa El Arif**
+**Academic project · Douaa El Arif · ENSA El Jadida**
 
 <sub>Physics-based simulation → real-time KPIs → LSTM + XGBoost congestion forecasting → IsolationForest anomaly detection → SHAP explainability → PPO load balancing → Network Intelligence Platform</sub>
 
@@ -64,40 +64,21 @@
 
 ## Overview
 
-A **digital twin** is a live software replica of a physical system. Telecom operators use them to model, predict and optimise networks without touching hardware. This project builds every layer of such a system for 5G:
+**Can a 5G network detect an approaching congestion episode early enough to act?** 5G TwinAI explores this question with a software-based digital twin of an urban 5G network. It simulates how users move, how radio conditions evolve and how cell load changes, then uses those observations to forecast congestion and evaluate resource allocation decisions.
 
-| Physical network | Digital twin |
+| Stage | How it works |
 |---|---|
-| 3 base stations in a city | 3 simulated gNodeBs at fixed positions, 43 dBm, 100 PRBs each |
-| Users moving through the city | 20 UEs with Random Waypoint mobility and 3GPP 5QI traffic profiles |
-| Radio propagation | 3GPP TR 38.901 UMa path loss at 3.5 GHz, SINR from first principles |
-| Operators watching a NOC | Network Intelligence Platform streaming one tick per second |
-| Anticipating congestion | LSTM + XGBoost ensemble forecasting 30 seconds ahead |
-| Rebalancing traffic | PPO agent choosing handover actions, benchmarked against a rule-based policy |
-
-**Why it stands out**
-
-- **Grounded in standards** — 3GPP TR 38.901 propagation, TS 23.501 QoS classes, hysteresis-based handover.
-- **End-to-end ML pipeline** — feature engineering, sequence buffering, ensemble inference in the live loop.
-- **Trustworthy alerts** — ensemble precision of 1.000 on the test set: no false congestion alarm.
-- **Explainable** — SHAP shows which features drive each prediction.
-- **Measured, not claimed** — the RL agent is compared live with a hand-coded baseline on every tick.
-- **Operations-ready** — Prometheus metrics, historical replay, Docker deployment.
-
----
+| **Simulate** | SimPy models 3 base stations (gNBs) and 20 mobile users, including mobility, radio propagation, SINR and handovers. |
+| **Collect** | The system computes KPIs every simulated second, stores the snapshots in SQLite and exports a CSV of **10,800 observations and 22 columns**. The binary target is `is_congested`. |
+| **Predict** | An ensemble of LSTM and XGBoost uses the last 10 ticks to forecast congestion **30 seconds ahead**. Isolation Forest flags anomalies, and SHAP explains the XGBoost predictions. |
+| **Compare decisions** | A PPO agent uses simulated handover actions to redistribute load. A rule-based policy serves as the baseline. |
+| **Visualise** | A React dashboard receives updates via a FastAPI WebSocket and displays topology, KPIs, forecasts, anomalies and agent decisions. |
 
 ## My contribution
 
-This repository extends the open-source [5G Digital Twin](https://github.com/poornachandran2006/5G_Digital_Twin) by Poornachandran (simulation engine, ML models, PPO agent, FastAPI backend). My work as an AI/ML engineer focused on making the system's intelligence **observable, explainable and usable**:
+My main contribution focused on **5G simulation and synthetic data generation**. I worked on modelling the three-cell network and its mobile users, producing per-tick observations, and preparing labelled congestion scenarios for machine learning. A single CSV row captures the cell loads, throughput, radio quality and handovers at a given tick, alongside the congestion label.
 
-| Area | What I delivered |
-|---|---|
-| **Network Intelligence Platform** | Complete redesign of the React dashboard: 8 panels → 9 views, collapsible navigation, deep links, alerts centre |
-| **AI observability** | Forecast-vs-reality timeline aligned to the 30 s horizon, probability heatmap, anomaly history with network context, SHAP diverging chart, PPO decision timeline and "action by load level" analysis |
-| **Experiment analysis** | A/B view with cumulative reward advantage, decision-agreement matrix and fact-based experimental summary |
-| **Data integrity** | No fabricated values: offline and stalled states freeze the data and say so; unavailable metrics are labelled, optional backend fields auto-activate |
-| **Engineering quality** | Design-token system (dark/light), reusable component library, code-split bundle (669 kB → 334 kB largest chunk), lint-clean, 38 automated UI checks across 4 screen sizes |
-| **Scope discipline** | Zero backend change, zero new dependency, API contract preserved |
+The dataset comes from the simulator. The reported model scores describe performance on a held-out period of simulated data.
 
 ---
 
@@ -300,13 +281,15 @@ reward  = clip(reward, -1, 1)
 
 ## Results
 
+Offline evaluation on the held-out split of the synthetic dataset, as recorded in [`reports/phase4_results.json`](reports/phase4_results.json).
+
 | Model | F1 | AUC-ROC | Precision | Recall |
-|---|:-:|:-:|:-:|:-:|
-| LSTM | 0.829 | — | — | — |
-| XGBoost | 0.847 | 0.971 | — | — |
+|---|---:|---:|---:|---:|
+| LSTM | 0.829 | 0.976 | 0.993 | 0.711 |
+| XGBoost | 0.859 | 0.958 | 0.902 | 0.821 |
 | **Ensemble** | **0.871** | **0.984** | **1.000** | **0.771** |
 
-Dataset: 10,800 rows × 22 columns, 88 % normal / 12 % congested, with injected warning (70–90 %) and critical (90–100 %) events.
+The ensemble detected 155 of the 201 congested test cases and produced zero false positives on this split. XGBoost detected more congested cases, with 18 false positives.
 
 ---
 
@@ -393,12 +376,24 @@ curl -X POST http://localhost:8000/api/predict -H "Content-Type: application/jso
 
 ## Getting started
 
-**Prerequisites** — Python 3.11+, Node.js 18+, Git.
+### Run with Docker
+
+```bash
+git clone https://github.com/douaaelarif12/5G-TwinAI.git
+cd 5G-TwinAI
+docker compose up --build
+```
+
+Open the dashboard at <http://localhost> or the API documentation at <http://localhost:8000/docs>.
+
+### Run locally
+
+**Prerequisites** — Python 3.11, Node.js 22.12+ and Git.
 
 ```bash
 # 1. Clone
-git clone https://github.com/<your-username>/5G_Digital_Twin.git
-cd 5G_Digital_Twin
+git clone https://github.com/douaaelarif12/5G-TwinAI.git
+cd 5G-TwinAI
 
 # 2. Backend dependencies
 pip install -r requirements.txt
