@@ -420,6 +420,5 @@ cd dashboard && npm run dev
 ## Credits and license
 
 - **Original project** — [5G Digital Twin](https://github.com/poornachandran2006/5G_Digital_Twin) by **Poornachandran**: simulation engine, KPI pipeline, ML models, PPO agent and FastAPI backend.
-- **Network Intelligence Platform** — dashboard redesign, AI observability views and documentation contributed by a member of the 5G TwinAI team (Group A-5).
 
 Released under the **MIT License**. Keep the original copyright notice in `LICENSE`.
